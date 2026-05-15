@@ -52,6 +52,10 @@ final class YPPagerMenu: UIView {
     
     func refreshMenuItems() {
         didSetConstraints = false
-        updateConstraints()
+        runOnBackground(afterDelay: 1) {      // YPImagePicker Update
+            runOnMainThread {
+                self.updateConstraints()
+            }
+        }
     }
 }

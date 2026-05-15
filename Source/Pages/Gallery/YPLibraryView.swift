@@ -160,7 +160,7 @@ internal final class YPLibraryView: UIView {
 
     // MARK: - Private Methods
 
-    private func setupLayout() {
+    func setupLayout() {
         subviews(
             collectionContainerView.subviews(
                 collectionView
@@ -174,17 +174,34 @@ internal final class YPLibraryView: UIView {
                 maxNumberWarningLabel
             )
         )
-
+        
         collectionContainerView.fillContainer()
         collectionView.fillHorizontally().bottom(0)
-
+        
         assetViewContainer.Bottom == line.Top
         line.height(1)
         line.fillHorizontally()
-
-        assetViewContainer.top(0).fillHorizontally().heightEqualsWidth()
+        let height = UIScreen.main.bounds.height / 2
+        let isPortrait = UIApplication.shared.statusBarOrientation.isPortrait
+        if !isPortrait {
+            assetViewContainer.top(0).fillHorizontally()
+            
+//            assetViewContainer.height(300)
+            assetViewContainer.height(height)
+        } else {
+            assetViewContainer.top(0).fillHorizontally().heightEqualsWidth()
+        }
+        
+        
         self.assetViewContainerConstraintTop = assetViewContainer.topConstraint
-        assetZoomableView.fillContainer().heightEqualsWidth()
+                
+        if !isPortrait {
+            assetZoomableView.top(0).fillHorizontally()
+//            assetZoomableView.height(300)
+            assetZoomableView.height(height)      // YPImagePicker Update
+        } else {
+            assetZoomableView.fillContainer().heightEqualsWidth()
+        }
         assetZoomableView.Bottom == collectionView.Top
         assetViewContainer.sendSubviewToBack(assetZoomableView)
 
@@ -194,5 +211,15 @@ internal final class YPLibraryView: UIView {
         |maxNumberWarningView|.bottom(0)
         maxNumberWarningView.Top == safeAreaLayoutGuide.Bottom - 40
         maxNumberWarningLabel.centerHorizontally().top(11)
+        onSimulator {
+            applySimulatorDebugStyling()      // YPImagePicker Update
+        }
+        
+    }
+    
+    func applySimulatorDebugStyling() {
+        assetZoomableView.backgroundColor = UIColor.red
+        collectionView.backgroundColor = UIColor.green
+        maxNumberWarningLabel.backgroundColor = UIColor.blue
     }
 }

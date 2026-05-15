@@ -50,8 +50,7 @@ internal class YPCameraView: UIView, UIGestureRecognizerDelegate {
         }
         
         // Layout
-        let height = window?.windowScene?.screen.bounds.height ?? .zero
-        let isIphone4 = height == 480
+        let isIphone4 = UIScreen.main.bounds.height == 480
         let sideMargin: CGFloat = isIphone4 ? 20 : 0
         if YPConfig.onlySquareImagesFromCamera {
             layout(
@@ -59,12 +58,20 @@ internal class YPCameraView: UIView, UIGestureRecognizerDelegate {
                 |-sideMargin-previewViewContainer-sideMargin-|,
                 -2,
                 |progressBar|,
-                0,
-                |buttonsContainer|,
                 0
+//                ,
+//                |buttonsContainer|,
+//                150
             )
             
-            previewViewContainer.heightEqualsWidth()
+//            previewViewContainer.heightEqualsWidth()
+            
+            // YPImagePicker Update
+            previewViewContainer.fillContainer()
+            
+            buttonsContainer.fillHorizontally()
+            buttonsContainer.height(100)
+            buttonsContainer.Bottom == previewViewContainer.Bottom
         } else {
             layout(
                 0,
@@ -87,7 +94,8 @@ internal class YPCameraView: UIView, UIGestureRecognizerDelegate {
         flashButton.Bottom == previewViewContainer.Bottom - 15
         
         flipButton.size(42)-(15+sideMargin)-|
-        flipButton.Bottom == previewViewContainer.Bottom - 15
+//        flipButton.Bottom == previewViewContainer.Bottom - 15
+        flipButton.Bottom == buttonsContainer.Top - 15      // YPImagePicker Update
         
         timeElapsedLabel-(15+sideMargin)-|
         timeElapsedLabel.Top == previewViewContainer.Top + 15
@@ -97,7 +105,7 @@ internal class YPCameraView: UIView, UIGestureRecognizerDelegate {
         
         // Style
         backgroundColor = YPConfig.colors.photoVideoScreenBackgroundColor
-        previewViewContainer.backgroundColor = YPConfig.colors.photoVideoScreenBackgroundColor
+        previewViewContainer.backgroundColor = UIColor.ypLabel
         timeElapsedLabel.style { l in
             l.textColor = .white
             l.text = "00:00"
@@ -111,5 +119,17 @@ internal class YPCameraView: UIView, UIGestureRecognizerDelegate {
         flashButton.setImage(YPConfig.icons.flashOffIcon, for: .normal)
         flipButton.setImage(YPConfig.icons.loopIcon, for: .normal)
         shotButton.setImage(YPConfig.icons.capturePhotoImage, for: .normal)
+        onSimulator {
+            applySimulatorDebugStyling()      // YPImagePicker Update
+        }
+    }
+    
+    func applySimulatorDebugStyling() {
+        progressBar.backgroundColor = UIColor.blue
+        flashButton.backgroundColor = UIColor.orange
+        flipButton.backgroundColor = UIColor.cyan
+        shotButton.backgroundColor = UIColor.red
+        buttonsContainer.backgroundColor = UIColor.yellow
+        
     }
 }

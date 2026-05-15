@@ -203,11 +203,50 @@ private extension YPPhotoCaptureHelper {
     }
     
     private func setupPreview() {
+        //        videoLayer = AVCaptureVideoPreviewLayer(session: session)
+        //        DispatchQueue.main.async {
+        //            self.videoLayer.frame = self.previewView.bounds
+        //            self.videoLayer.videoGravity = AVLayerVideoGravity.resizeAspectFill
+        //            self.previewView.layer.addSublayer(self.videoLayer)
+        //        }
+        // YPImagePicker Update
         videoLayer = AVCaptureVideoPreviewLayer(session: session)
         DispatchQueue.main.async {
             self.videoLayer.frame = self.previewView.bounds
             self.videoLayer.videoGravity = AVLayerVideoGravity.resizeAspectFill
             self.previewView.layer.addSublayer(self.videoLayer)
+            self.updatePreviewOrientation() // Add this line to initially set the correct orientation
+            
+            // Add observer for device orientation changes
+            UIDevice.current.beginGeneratingDeviceOrientationNotifications()
+            NotificationCenter.default.addObserver(self,
+                                                   selector: #selector(self.deviceOrientationDidChange),
+                                                   name: UIDevice.orientationDidChangeNotification,
+                                                   object: nil)
+        }
+    }
+    
+    @objc private func deviceOrientationDidChange() {
+        updatePreviewOrientation()
+    }
+    
+    private func updatePreviewOrientation() {
+        let orientation = UIDevice.current.orientation
+        guard let connection = videoLayer.connection, UIDevice.isIpad else { return }
+        
+        switch orientation {
+        case .portrait:
+            connection.videoOrientation = .portrait
+        case .portraitUpsideDown:
+            connection.videoOrientation = .portraitUpsideDown
+        case .landscapeLeft:
+            connection.videoOrientation = .landscapeRight
+        case .landscapeRight:
+            connection.videoOrientation = .landscapeLeft
+        case .faceUp, .faceDown, .unknown:
+            return
+        default:
+            connection.videoOrientation = .portrait
         }
     }
     

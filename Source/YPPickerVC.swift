@@ -49,6 +49,41 @@ open class YPPickerVC: YPBottomPager, YPBottomPagerDelegate {
 
         view.backgroundColor = YPConfig.colors.safeAreaBackgroundColor
         
+        configLoad()
+    }
+    
+    open override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        
+        configAppear()
+    }
+    
+    open override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        configDidAppear()
+        UIView.animate(withDuration: 0.3) {
+            self.setNeedsStatusBarAppearanceUpdate()
+        }
+    }
+    
+    open override func viewWillTransition(to size: CGSize, with coordinator: any UIViewControllerTransitionCoordinator) {      // YPImagePicker Update
+        super.viewWillTransition(to: size, with: coordinator)
+        
+        configLoad()
+        configAppear()
+        configDidAppear()
+        
+    }
+    
+    
+    func configLoad() {      // YPImagePicker Update
+        libraryVC = nil
+        cameraVC = nil
+        videoVC = nil
+        
+        shouldHideStatusBar = false
+        initialStatusBarHidden = false
+        
         delegate = self
         
         // Force Library only when using `minNumberOfItems`.
@@ -123,15 +158,13 @@ open class YPPickerVC: YPBottomPager, YPBottomPagerDelegate {
         YPHelper.changeBackButtonTitle(self)
     }
     
-    open override func viewWillAppear(_ animated: Bool) {
-        super.viewWillAppear(animated)
+    func configAppear() {      // YPImagePicker Update
         cameraVC?.v.shotButton.isEnabled = true
         
         updateMode(with: currentController)
     }
     
-    open override func viewDidAppear(_ animated: Bool) {
-        super.viewDidAppear(animated)
+    func configDidAppear() {      // YPImagePicker Update
         shouldHideStatusBar = true
         initialStatusBarHidden = true
         UIView.animate(withDuration: 0.3) {
@@ -192,6 +225,10 @@ open class YPPickerVC: YPBottomPager, YPBottomPagerDelegate {
     open override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         shouldHideStatusBar = false
+        if UIDevice.current.isGeneratingDeviceOrientationNotifications
+        {
+            UIDevice.current.endGeneratingDeviceOrientationNotifications()
+        }
     }
     
     deinit {
@@ -280,8 +317,7 @@ open class YPPickerVC: YPBottomPager, YPBottomPagerDelegate {
         switch mode {
         case .library:
             setTitleViewWithTitle(aTitle: libraryVC?.title ?? "")
-            let title = YPWordings().computeNavigationRightButtonText(step: .pick)
-            navigationItem.rightBarButtonItem = UIBarButtonItem(title: title,
+            navigationItem.rightBarButtonItem = UIBarButtonItem(title: YPConfig.wordings.next,
                                                                 style: .done,
                                                                 target: self,
                                                                 action: #selector(done))
@@ -368,7 +404,11 @@ extension YPPickerVC: YPLibraryViewDelegate {
     }
     
     public func libraryViewDidToggleMultipleSelection(enabled: Bool) {
-        let offset = v.header.frame.height + v.safeAreaInsets.bottom
+        var offset = v.header.frame.height
+        if #available(iOS 11.0, *) {
+            offset += v.safeAreaInsets.bottom
+        }
+        
         v.header.bottomConstraint?.constant = enabled ? offset : 0
         v.layoutIfNeeded()
         updateUI()

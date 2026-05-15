@@ -74,7 +74,9 @@ open class YPBottomPager: UIViewController, UIScrollViewDelegate {
             menuItem.button.addTarget(self,
                                       action: #selector(tabTapped(_:)),
                                       for: .touchUpInside)
-            v.header.menuItems.append(menuItem)
+            if v.header.menuItems.count < controllers.count {      // YPImagePicker Update
+                v.header.menuItems.append(menuItem)
+            }
         }
         
         let currentMenuItem = v.header.menuItems[0]
